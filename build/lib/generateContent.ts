@@ -131,7 +131,8 @@ export default async function generateContent(options: { noCache?: boolean } = {
     }
   }
 
-  const sectionDirNames = await fs.readdir(contentPath);
+  const contentDirEntries = await fs.readdir(contentPath, { withFileTypes: true });
+  const sectionDirNames = contentDirEntries.filter((e) => e.isDirectory()).map((e) => e.name);
 
   const treePayload: TreePayload = {
     sections: [],
@@ -151,7 +152,8 @@ export default async function generateContent(options: { noCache?: boolean } = {
     });
 
     const snippetsDirPath = path.join(contentPath, sectionDirName);
-    const snippetDirNames = await fs.readdir(snippetsDirPath);
+    const snippetDirEntries = await fs.readdir(snippetsDirPath, { withFileTypes: true });
+    const snippetDirNames = snippetDirEntries.filter((e) => e.isDirectory()).map((e) => e.name);
 
     for (const snippetDirName of snippetDirNames) {
       const title = dirNameToTitle(snippetDirName);
