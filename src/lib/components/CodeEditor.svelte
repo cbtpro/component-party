@@ -1,5 +1,7 @@
 <script lang="ts">
   import copyToClipboard from "$lib/copyToClipboard";
+  import { page } from "$app/state";
+  import { isValidLocale, t, type Locale } from "$lib/i18n";
 
   interface File {
     fileName: string;
@@ -14,6 +16,8 @@
   }
 
   const { files = [], snippetEditHref, "data-testid": dataTestId }: Props = $props();
+
+  const locale: Locale = $derived(isValidLocale(page.params.lang) ? page.params.lang : "en");
 
   // Snippet lines never wrap (overflow-auto / white-space: pre), so the source
   // line count fully determines the body height. Reserve the tallest file's
@@ -80,15 +84,15 @@
         href={snippetEditHref}
         target="_blank"
         rel="noreferrer"
-        aria-label="Edit on Github"
+        aria-label={t("editor.editOnGithub", locale)}
         class="bg-[#0d1117] rounded border opacity-60 hover:opacity-90 transition-all duration-200 p-1 flex items-center justify-center"
       >
         <span class="iconify ph--pencil size-4" aria-hidden="true"></span>
       </a>
       <button
         class="bg-[#0d1117] rounded border opacity-60 hover:opacity-90 transition-all duration-200 p-1 flex items-center justify-center"
-        title="Copy to clipboard"
-        aria-label="Copy to clipboard"
+        title={t("editor.copyToClipboard", locale)}
+        aria-label={t("editor.copyToClipboard", locale)}
         onclick={copySnippet}
       >
         <span class="iconify ph--clipboard size-4" aria-hidden="true"></span>

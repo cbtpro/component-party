@@ -1,3 +1,5 @@
+import { LOCALE_CONFIGS, type Locale } from "$lib/i18n";
+
 export const SITE_PUBLISHED_DATE = "2024-01-01";
 
 const ORG = {
@@ -7,7 +9,7 @@ const ORG = {
   logo: { "@type": "ImageObject", url: "https://component-party.dev/popper.svg" },
 } as const;
 
-export function webApplicationJsonLd(buildDate: string) {
+export function webApplicationJsonLd(buildDate: string, locale: Locale = "en") {
   return {
     "@context": "https://schema.org",
     "@type": "WebApplication",
@@ -20,7 +22,7 @@ export function webApplicationJsonLd(buildDate: string) {
     offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
     author: ORG,
     publisher: ORG,
-    inLanguage: "en-US",
+    inLanguage: LOCALE_CONFIGS[locale].lang,
     isAccessibleForFree: true,
     datePublished: SITE_PUBLISHED_DATE,
     dateModified: buildDate,
@@ -34,6 +36,7 @@ export function techArticleJsonLd(opts: {
   url: string;
   image: string;
   buildDate: string;
+  locale?: Locale;
 }) {
   return {
     "@context": "https://schema.org",
@@ -42,7 +45,7 @@ export function techArticleJsonLd(opts: {
     description: opts.description,
     url: opts.url,
     image: opts.image,
-    inLanguage: "en-US",
+    inLanguage: LOCALE_CONFIGS[opts.locale ?? "en"].lang,
     datePublished: SITE_PUBLISHED_DATE,
     dateModified: opts.buildDate,
     author: ORG,

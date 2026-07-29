@@ -1,5 +1,6 @@
 import { matchFrameworkId } from "@frameworks";
 import { FRAMEWORK_SEPARATOR, FRAMEWORK_IDS_FROM_URL_KEY } from "./constants";
+import type { Locale } from "$lib/i18n";
 
 export const BASE_URL = "https://component-party.dev";
 const COMPARISON_SEPARATOR = "-vs-";
@@ -13,10 +14,12 @@ export function parseComparison(param: string): [string, string] | null {
   return [a.id, b.id];
 }
 
-export function createComparisonPath(idA: string, idB: string): string {
-  return `/compare/${idA}${COMPARISON_SEPARATOR}${idB}/`;
+export function createComparisonPath(idA: string, idB: string, locale: Locale = "en"): string {
+  const prefix = locale === "en" ? "/" : `/${locale}/`;
+  return `${prefix}compare/${idA}${COMPARISON_SEPARATOR}${idB}/`;
 }
 
-export function createSearchParamUrl(ids: string[]): string {
-  return `/?${FRAMEWORK_IDS_FROM_URL_KEY}=${ids.join(FRAMEWORK_SEPARATOR)}`;
+export function createSearchParamUrl(ids: string[], locale: Locale = "en"): string {
+  const prefix = locale === "en" ? "/" : `/${locale}/`;
+  return `${prefix}?${FRAMEWORK_IDS_FROM_URL_KEY}=${ids.join(FRAMEWORK_SEPARATOR)}`;
 }

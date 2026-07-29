@@ -34,6 +34,7 @@ interface Section {
   sectionId: string;
   sectionDirName: string;
   title: string;
+  titleZh: string;
 }
 
 interface Snippet {
@@ -42,6 +43,7 @@ interface Snippet {
   snippetDirName: string;
   sectionDirName: string;
   title: string;
+  titleZh: string;
 }
 
 interface TreePayload {
@@ -57,6 +59,52 @@ async function pathExists(path: string): Promise<boolean> {
     return false;
   }
 }
+
+const sectionTitleZhMap: Record<string, string> = {
+  "1-reactivity": "Reactivity 响应式",
+  "2-templating": "Templating 模板语法",
+  "3-lifecycle": "Lifecycle 生命周期",
+  "4-component-composition": "Component Composition 组件组合",
+  "6-form-input": "Form Input 表单与输入",
+  "7-webapp-features": "Webapp Features Web 应用特性",
+};
+
+const snippetTitleZhMap: Record<string, Record<string, string>> = {
+  "1-reactivity": {
+    "1-declare-state": "Declare State 声明状态",
+    "2-update-state": "Update State 更新状态",
+    "3-computed-state": "Computed State 计算状态",
+  },
+  "2-templating": {
+    "1-minimal-template": "Minimal Template 最小模板",
+    "2-styling": "Styling 样式",
+    "3-loop": "Loop 循环",
+    "4-event-click": "Event Click 点击事件",
+    "5-dom-ref": "DOM Ref DOM 引用",
+    "6-conditional": "Conditional 条件渲染",
+  },
+  "3-lifecycle": {
+    "1-on-mount": "On Mount 挂载时",
+    "2-on-unmount": "On Unmount 卸载时",
+  },
+  "4-component-composition": {
+    "1-props": "Props 属性",
+    "2-emit-to-parent": "Emit to Parent 向父组件发送事件",
+    "3-slot": "Slot 插槽",
+    "4-slot-fallback": "Slot Fallback 插槽后备内容",
+    "5-context": "Context 上下文",
+  },
+  "6-form-input": {
+    "1-input-text": "Input Text 文本输入",
+    "2-checkbox": "Checkbox 复选框",
+    "3-radio": "Radio 单选按钮",
+    "4-select": "Select 选择框",
+  },
+  "7-webapp-features": {
+    "1-render-app": "Render App 渲染应用",
+    "2-fetch-data": "Fetch Data 获取数据",
+  },
+};
 
 async function shouldRegenerateFiles(
   contentPath: string,
@@ -149,6 +197,7 @@ export default async function generateContent(options: { noCache?: boolean } = {
       sectionId,
       sectionDirName,
       title: sectionTitle,
+      titleZh: sectionTitleZhMap[sectionDirName] || sectionTitle,
     });
 
     const snippetsDirPath = path.join(contentPath, sectionDirName);
@@ -165,6 +214,7 @@ export default async function generateContent(options: { noCache?: boolean } = {
         snippetDirName,
         sectionDirName,
         title,
+        titleZh: snippetTitleZhMap[sectionDirName]?.[snippetDirName] || title,
       });
 
       const frameworksDirPath = path.join(snippetsDirPath, snippetDirName);
@@ -281,6 +331,7 @@ export default async function generateContent(options: { noCache?: boolean } = {
       sectionId: string;
       sectionDirName: string;
       title: string;
+      titleZh: string;
     }
 
     export interface Snippet {
@@ -289,6 +340,7 @@ export default async function generateContent(options: { noCache?: boolean } = {
       snippetDirName: string;
       sectionDirName: string;
       title: string;
+      titleZh: string;
     }
 
     export declare const sections: Section[];

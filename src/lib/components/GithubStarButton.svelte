@@ -1,6 +1,8 @@
 <script lang="ts">
   import createLocaleStorage from "$lib/createLocaleStorage";
   import { browser } from "$app/environment";
+  import { page } from "$app/state";
+  import { isValidLocale, t, type Locale } from "$lib/i18n";
 
   interface StarCountStorageData {
     value: string;
@@ -87,19 +89,21 @@
   function onButtonClick(): void {
     starCountStorage.remove();
   }
+
+  const locale: Locale = $derived(isValidLocale(page.params.lang) ? page.params.lang : "en");
 </script>
 
 <a
   class="bg-[#21262d] text-white border border-[#373b43] py-1 rounded flex items-center text-sm shadow-inner hover:opacity-90"
   href={`https://github.com/${REPOSITORY_PATH}`}
   target="_blank"
-  aria-label={`Star ${REPOSITORY_PATH} on GitHub`}
+  aria-label={t("github.starAriaLabel", locale, { repo: REPOSITORY_PATH })}
   onclick={onButtonClick}
 >
   <span class="flex items-center px-3 sm:space-x-2">
     <span class="iconify simple-icons--github size-[1.3rem] sm:size-[1.1rem]" aria-hidden="true"
     ></span>
-    <span class="hidden sm:inline">Star</span>
+    <span class="hidden sm:inline">{t("github.star", locale)}</span>
   </span>
   {#if isFetchingStarCount || starCount !== "0"}
     <div

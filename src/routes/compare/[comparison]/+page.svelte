@@ -3,14 +3,22 @@
   import { BASE_URL, createComparisonPath } from "$lib/frameworkUrl";
   import { techArticleJsonLd } from "$lib/seo";
   import { BUILD_DATE } from "$lib/buildDate";
+  import { t, isValidLocale, SUPPORTED_LOCALES, getLocaleConfig, type Locale } from "$lib/i18n";
+  import { page } from "$app/state";
+
   let { data } = $props();
+
+  const locale: Locale = $derived(isValidLocale(page.params.lang) ? page.params.lang : "en");
+
   const canonical = $derived(
-    `${BASE_URL}${createComparisonPath(data.frameworkIds[0], data.frameworkIds[1])}`,
+    `${BASE_URL}${createComparisonPath(data.frameworkIds[0], data.frameworkIds[1], locale)}`,
   );
   const ogImage = $derived(`${BASE_URL}/og/${data.frameworkIds[0]}-vs-${data.frameworkIds[1]}.png`);
-  const title = $derived(`${data.titleA} vs ${data.titleB} - Component Party`);
+  const title = $derived(
+    t("seo.comparisonTitle", locale, { titleA: data.titleA, titleB: data.titleB }),
+  );
   const description = $derived(
-    `Compare ${data.titleA} vs ${data.titleB} frameworks side-by-side. See syntax differences, features, and code examples for ${data.titleA} and ${data.titleB}.`,
+    t("seo.comparisonDescription", locale, { titleA: data.titleA, titleB: data.titleB }),
   );
   const articleLd = $derived(
     techArticleJsonLd({
@@ -20,6 +28,7 @@
       url: canonical,
       image: ogImage,
       buildDate: BUILD_DATE,
+      locale,
     }),
   );
 </script>
@@ -38,6 +47,13 @@
   <meta property="twitter:description" content={description} />
   <meta property="twitter:image" content={ogImage} />
   {@html `<script type="application/ld+json">${JSON.stringify(articleLd)}<\/script>`}
+  {#each SUPPORTED_LOCALES as l}
+    <link
+      rel="alternate"
+      hreflang={getLocaleConfig(l).lang}
+      href={`${BASE_URL}${createComparisonPath(data.frameworkIds[0], data.frameworkIds[1], l)}`}
+    />
+  {/each}
 </svelte:head>
 
 <Comparison

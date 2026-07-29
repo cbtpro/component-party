@@ -14,6 +14,9 @@
   import { goto } from "$app/navigation";
   import { browser } from "$app/environment";
   import type { FrameworkSnippet } from "$lib/types";
+  import { t, isValidLocale, type Locale } from "$lib/i18n";
+
+  const locale: Locale = $derived(isValidLocale(page.params.lang) ? page.params.lang : "en");
 
   interface Props {
     initialFrameworkIds: string[];
@@ -209,7 +212,8 @@
     }
 
     if (frameworkIdsSelected.size === 0 && browser) {
-      void goto("/", { replaceState: true, keepFocus: true, noScroll: true });
+      const homePath = locale === "en" ? "/" : `/${locale}/`;
+      void goto(homePath, { replaceState: true, keepFocus: true, noScroll: true });
     }
   });
 
@@ -240,14 +244,14 @@
       data-framework-id-selected-list={frameworkIdsSelectedArr.join(",")}
       data-testid="framework-selection-bar"
       role="group"
-      aria-label="Select frameworks to compare"
+      aria-label={t("comparison.selectFrameworks", locale)}
     >
       {#each headerFrameworks as framework (framework.id)}
         {#if framework}
           <button
             title={frameworkIdsSelected.has(framework.id)
-              ? `Hide ${framework.title}`
-              : `Display ${framework.title}`}
+              ? t("comparison.hide", locale, { title: framework.title })
+              : t("comparison.display", locale, { title: framework.title })}
             class={[
               "text-sm shrink-0 rounded border px-3 py-1 bg-gray-900 hover:bg-gray-800 transition-all mr-2",
               frameworkIdsSelected.has(framework.id)
@@ -266,13 +270,13 @@
       {/each}
       {#if bonusFrameworks.length > 0 && !showBonusFrameworks}
         <button
-          title="show more frameworks"
+          title={t("comparison.showMore", locale)}
           class="opacity-70 text-sm shrink-0 rounded border border-gray-700 px-3 py-1 border-opacity-50 bg-gray-900 hover:bg-gray-800 transition-all mr-2 flex items-center justify-center"
           data-testid="show-more-frameworks-button"
           onclick={() => {
             showBonusFrameworks = !showBonusFrameworks;
           }}
-          aria-label="show more frameworks"
+          aria-label={t("comparison.showMore", locale)}
         >
           <span class="iconify ph--dots-three size-4" aria-hidden="true"></span>
         </button>
@@ -291,13 +295,15 @@
               <span class="iconify ph--arrow-up size-6 animate-bounce" aria-hidden="true"></span>
             </div>
             <div class="flex justify-center">
-              <h1 id="empty-state-heading" class="sr-only">Select Frameworks to Compare</h1>
+              <h1 id="empty-state-heading" class="sr-only">
+                {t("comparison.selectFrameworks", locale)}
+              </h1>
               <p
                 class="text-lg opacity-80 flex items-center text-center space-x-3"
                 data-testid="empty-state-message"
               >
                 <img src="/popper.svg" alt="Component Party logo" class="size-6" />
-                <span> Please select a framework to view framework's snippets </span>
+                <span> {t("comparison.emptyState", locale)} </span>
                 <img src="/popper.svg" alt="Component Party logo" class="size-6" />
               </p>
             </div>
@@ -311,7 +317,7 @@
                   class="header-anchor text-2xl font-bold"
                   data-testid={`section-${section.sectionId}`}
                 >
-                  {section.title}
+                  {locale === "zh" ? section.titleZh : section.title}
                   <a href={"#" + section.sectionId} aria-hidden="true" tabindex="-1"> # </a>
                 </h2>
 
@@ -329,7 +335,7 @@
                         class="header-anchor sticky py-2 top-[2.94rem] z-10 bg-[var(--bg-color)] font-semibold text-xl"
                         data-testid={`snippet-title-${snippetPathId}`}
                       >
-                        {snippet.title}
+                        {locale === "zh" ? snippet.titleZh : snippet.title}
                         <a href={"#" + snippetPathId} aria-hidden="true" tabindex="-1"> # </a>
                       </h3>
                       <div class="grid grid-cols-1 xl:grid-cols-2 gap-y-4 xl:gap-y-8 gap-x-10 mt-2">
@@ -362,8 +368,12 @@
                                         target="_blank"
                                         rel="noreferrer"
                                         class="opacity-50 hover:opacity-100 bg-gray-800 hover:bg-gray-700 py-1 px-2 rounded transition-all flex items-center gap-x-2"
-                                        title={`Open playground for ${framework.title}`}
-                                        aria-label={`Open playground for ${framework.title}`}
+                                        title={t("comparison.openPlayground", locale, {
+                                          title: framework.title,
+                                        })}
+                                        aria-label={t("comparison.openPlayground", locale, {
+                                          title: framework.title,
+                                        })}
                                         data-testid={`playground-button-${frameworkId}-${snippet.snippetId}`}
                                       >
                                         <span class="iconify ph--play size-4" aria-hidden="true"
@@ -392,13 +402,15 @@
                                             class="block text-2xl tracking-tight font-bold"
                                             data-testid="missing-snippet-title"
                                           >
-                                            Missing snippet
+                                            {t("comparison.missingSnippet", locale)}
                                           </span>
                                           <span
                                             class="block text-lg mt-1 font-semibold space-x-1"
                                             data-testid="missing-snippet-message"
                                           >
-                                            <span> Help us to improve Component Party </span>
+                                            <span>
+                                              {t("comparison.missingSnippetHelp", locale)}
+                                            </span>
                                             <img
                                               src="/popper.svg"
                                               alt="logo"
@@ -413,7 +425,7 @@
                                               href={frameworkSnippet.snippetEditHref}
                                               data-testid={`contribute-link-${frameworkId}-${snippet.snippetId}`}
                                             >
-                                              <span>Contribute on Github</span>
+                                              <span>{t("comparison.contribute", locale)}</span>
                                               <span
                                                 class="iconify simple-icons--github size-5"
                                                 aria-hidden="true"
@@ -445,7 +457,7 @@
                                           class="h-3.5 rounded-full bg-gray-700 max-w-[330px] mb-2.5"
                                         ></div>
                                         <span class="sr-only" data-testid="loading-text"
-                                          >Loading...</span
+                                          >{t("comparison.loading", locale)}</span
                                         >
                                       </div>
                                     </div>
@@ -455,7 +467,7 @@
                                     class="text-orange-500"
                                     data-testid={`error-snippet-${frameworkId}-${snippet.snippetId}`}
                                   >
-                                    Error loading snippets. Please reload the page.
+                                    {t("comparison.error", locale)}
                                   </p>
                                 {/if}
                               </div>

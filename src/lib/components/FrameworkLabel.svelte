@@ -1,6 +1,8 @@
 <script lang="ts">
   import { matchFrameworkId } from "@frameworks";
   import type { FrameworkVersion } from "@frameworks";
+  import { page } from "$app/state";
+  import { isValidLocale, t, type Locale } from "$lib/i18n";
 
   interface Props {
     id: string;
@@ -10,10 +12,8 @@
   let { id, size = 20 }: Props = $props();
 
   const framework: FrameworkVersion | undefined = $derived(matchFrameworkId(id));
+  const locale: Locale = $derived(isValidLocale(page.params.lang) ? page.params.lang : "en");
 
-  // Framework logos ship with the site (static/ -> /framework/*.svg), so serve
-  // them from the site itself in every environment. (Previously prod loaded them
-  // from raw.githubusercontent .../public/, which broke when public/ -> static/.)
   const baseURL = "/";
 </script>
 
@@ -24,7 +24,7 @@
       width={size}
       height={size}
       class="shrink-0"
-      alt={`logo of ${framework.title}`}
+      alt={t("frameworkLogo.alt", locale, { title: framework.title })}
     />
   {/if}
   <span class="shrink-0 inline-block">{framework?.title || id}</span>

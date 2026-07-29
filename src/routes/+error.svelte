@@ -2,6 +2,9 @@
   import { page } from "$app/state";
   import { createComparisonPath } from "$lib/frameworkUrl";
   import { matchFrameworkId } from "@frameworks";
+  import { t, isValidLocale, type Locale } from "$lib/i18n";
+
+  const locale: Locale = $derived(isValidLocale(page.params.lang) ? page.params.lang : "en");
 
   const POPULAR: [string, string][] = [
     ["react", "vue3"],
@@ -9,18 +12,23 @@
     ["vue3", "svelte5"],
     ["react", "angularRenaissance"],
   ];
-  const popular = POPULAR.map(([a, b]) => ({
-    href: createComparisonPath(a, b),
-    label: `${matchFrameworkId(a)?.title} vs ${matchFrameworkId(b)?.title}`,
-  }));
+  const popular = $derived(
+    POPULAR.map(([a, b]) => ({
+      href: createComparisonPath(a, b, locale),
+      label: `${matchFrameworkId(a)?.title} vs ${matchFrameworkId(b)?.title}`,
+    })),
+  );
 
   const is404 = $derived(page.status === 404);
-  const heading = $derived(is404 ? "Page not found" : "Something went wrong");
+  const heading = $derived(
+    is404 ? t("error.pageNotFound", locale) : t("error.somethingWrong", locale),
+  );
   const detail = $derived(
     is404
-      ? "This page doesn’t exist — but plenty of framework comparisons do."
-      : page.error?.message || "An unexpected error occurred.",
+      ? t("error.notFoundDetail", locale)
+      : page.error?.message || t("error.unexpectedError", locale),
   );
+  const homePath = $derived(locale === "en" ? "/" : `/${locale}/`);
 </script>
 
 <svelte:head>
@@ -38,15 +46,17 @@
   <p class="mt-3 max-w-md text-gray-400">{detail}</p>
 
   <a
-    href="/"
+    href={homePath}
     class="mt-8 rounded-md border border-blue-900 bg-gray-900 px-5 py-2.5 font-medium transition-all hover:bg-gray-800"
   >
-    Back to comparisons
+    {t("error.backToComparisons", locale)}
   </a>
 
   {#if is404}
     <div class="mt-10">
-      <p class="mb-3 text-sm uppercase tracking-wide text-gray-500">Popular comparisons</p>
+      <p class="mb-3 text-sm uppercase tracking-wide text-gray-500">
+        {t("error.popularComparisons", locale)}
+      </p>
       <div class="flex flex-wrap justify-center gap-2">
         {#each popular as p (p.href)}
           <a

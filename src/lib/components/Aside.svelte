@@ -2,8 +2,13 @@
   import { sections, snippets } from "$generated/tree.js";
   import { onMount } from "svelte";
   import throttle from "just-throttle";
+  import { page } from "$app/state";
+  import { isValidLocale, type Locale } from "$lib/i18n";
+
+  const locale: Locale = $derived(isValidLocale(page.params.lang) ? page.params.lang : "en");
 
   let largestVisibleSnippetId: string = $state("");
+  let isOpen = $state(false);
 
   function getLargestElement(elements: NodeListOf<Element>): Element | null {
     let largestArea = 0;
@@ -50,6 +55,12 @@
       // Scroll to target
       target.scrollIntoView({ block: "start" });
     }
+    // Close mobile nav after clicking a link
+    isOpen = false;
+  }
+
+  function toggleNav() {
+    isOpen = !isOpen;
   }
 
   onMount(function listenLargestSnippetOnScroll() {
@@ -85,8 +96,29 @@
   });
 </script>
 
+<!-- Mobile toggle button -->
+<button
+  class="lg:hidden fixed bottom-4 left-4 z-50 bg-gray-800 border border-gray-600 rounded-full w-12 h-12 flex items-center justify-center shadow-lg hover:bg-gray-700 transition-colors"
+  onclick={toggleNav}
+  aria-label={isOpen ? "Close navigation" : "Open navigation"}
+>
+  <span class="iconify {isOpen ? 'ph--x' : 'ph--list'} size-5 text-white" aria-hidden="true"></span>
+</button>
+
+<!-- Backdrop for mobile -->
+{#if isOpen}
+  <button
+    class="lg:hidden fixed inset-0 z-30 bg-black/50 backdrop-blur-sm"
+    onclick={() => (isOpen = false)}
+    aria-label="Close navigation"
+  ></button>
+{/if}
+
 <aside
-  class="no-scroll hidden lg:block sticky shrink-0 w-[240px] overflow-y-auto top-0 pr-8 max-h-screen border-r border-gray-700"
+  class={[
+    "fixed lg:static inset-y-0 left-0 z-40 w-[240px] shrink-0 overflow-y-auto border-r border-gray-700 transition-transform duration-300 lg:translate-x-0 lg:block max-h-screen",
+    isOpen ? "translate-x-0" : "-translate-x-full",
+  ]}
 >
   <nav class="w-full text-base py-2 pl-4 pb-20">
     <ul class="space-y-6">
@@ -102,7 +134,7 @@
             ]}
             onclick={() => scrollToElement(section.sectionId)}
           >
-            {section.title}
+            {locale === "zh" ? section.titleZh : section.title}
           </button>
           <ul>
             {#each snippets.filter((s: any) => s.sectionId === section.sectionId) as snippet (snippet.snippetId)}
@@ -117,7 +149,7 @@
                   ]}
                   onclick={() => scrollToElement(snippetPathId)}
                 >
-                  {snippet.title}
+                  {locale === "zh" ? snippet.titleZh : snippet.title}
                 </button>
               </li>
             {/each}

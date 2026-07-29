@@ -1,5 +1,11 @@
 <script lang="ts">
-  import { footerNavigation } from "$lib/footerNavigation";
+  import { getFooterNavigation } from "$lib/footerNavigation";
+  import { page } from "$app/state";
+  import { isValidLocale, t, type Locale } from "$lib/i18n";
+
+  const locale: Locale = $derived(isValidLocale(page.params.lang) ? page.params.lang : "en");
+  const footerNavigation = $derived(getFooterNavigation(locale));
+  const homeHref = $derived(locale === "en" ? "/" : `/${locale}/`);
 </script>
 
 <footer class="bg-gray-900">
@@ -7,12 +13,12 @@
   <div class="mx-auto max-w-7xl px-6 pb-20 pt-16 sm:pt-24 lg:px-8">
     <div class="xl:grid xl:grid-cols-3 xl:gap-8">
       <div class="space-y-8">
-        <a class="font-semibold text-xl flex items-center space-x-3" href="/">
+        <a class="font-semibold text-xl flex items-center space-x-3" href={homeHref}>
           <img src="/popper.svg" alt="logo" class="size-7" />
           <span>Component party</span>
         </a>
         <p class="text-gray-300">
-          Web component JavaScript frameworks overview by their syntax and features
+          {t("footer.description", locale)}
         </p>
         <div class="flex space-x-6">
           <a
