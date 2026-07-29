@@ -116,7 +116,7 @@
 
 <aside
   class={[
-    "fixed lg:static inset-y-0 left-0 z-40 w-[240px] shrink-0 overflow-y-auto border-r border-gray-700 transition-transform duration-300 lg:translate-x-0 lg:block max-h-screen",
+    "fixed lg:sticky lg:top-0 inset-y-0 left-0 z-40 w-[240px] shrink-0 overflow-y-auto border-r border-gray-700 transition-transform duration-300 lg:translate-x-0 lg:block max-h-screen",
     isOpen ? "translate-x-0" : "-translate-x-full",
   ]}
 >
